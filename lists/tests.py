@@ -32,24 +32,6 @@ class TestHomePage(TestCase):
         response = self.client.get('/')
         self.assertTemplateUsed(response, 'home.html')
 
-    def test_can_save_POST_request(self):
-        response = self.client.post('/',
-            data={'item_text':'A new list item'})
-
-        assert Item.objects.count() == 1
-        new_item = Item.objects.first()
-        assert new_item.text == 'A new list item'
-
-    def test_redirects_after_POST(self):
-        response = self.client.post('/',
-            data={'item_text':'A new list item'})
-        assert response.status_code == 302 #redirect
-        assert response['location'] == '/lists/the-only-list-in-the-world/'
-
-    def test_only_saves_items_when_necessary(self):
-        self.client.get('/')
-        assert Item.objects.count() == 0
-
 class TestListView(TestCase):
     def test_uses_home_template(self):
         response = self.client.get('/lists/the-only-list-in-the-world/')
@@ -63,3 +45,18 @@ class TestListView(TestCase):
 
         assert 'itemey 1' in response.content.decode()
         assert 'itemey 2' in response.content.decode()
+
+class TestNewList(TestCase):
+    def test_can_save_POST_request(self):
+        response = self.client.post('/lists/new',
+            data={'item_text':'A new list item'})
+
+        assert Item.objects.count() == 1
+        new_item = Item.objects.first()
+        assert new_item.text == 'A new list item'
+
+    def test_redirects_after_POST(self):
+        response = self.client.post('/lists/new',
+            data={'item_text':'A new list item'})
+        assert response.status_code == 302 #redirect
+        assert response['location'] == '/lists/the-only-list-in-the-world/'
