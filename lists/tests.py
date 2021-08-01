@@ -28,11 +28,7 @@ class TestItemModel:
 
 class TestHomePage(TestCase):
 
-    def test_root_resolves_to_home_page_view(self):
-        found = resolve('/')
-        assert found.func == home_page
-
-    def test_home_page_returns_correct_html(self):
+    def test_uses_home_template(self):
         response = self.client.get('/')
         self.assertTemplateUsed(response, 'home.html')
 
@@ -55,6 +51,10 @@ class TestHomePage(TestCase):
         assert Item.objects.count() == 0
 
 class TestListView(TestCase):
+    def test_uses_home_template(self):
+        response = self.client.get('/lists/the-only-list-in-the-world/')
+        self.assertTemplateUsed(response, 'list.html')
+
     def test_display_all_list_items(self):
         Item.objects.create(text='itemey 1')
         Item.objects.create(text='itemey 2')
