@@ -5,8 +5,9 @@ from selenium.common.exceptions import WebDriverException
 import time
 import pytest
 import re
+from urllib.parse import urlparse
 
-MAX_WAIT = 3
+MAX_WAIT = 5
 
 @pytest.fixture(scope="module")
 def browser():
@@ -82,7 +83,7 @@ class TestNewVisitor:
         self.wait_for_row_in_list_table(browser, '1: Buy peacock feathers')
 
         #She notices that her list has a unique URL
-        edith_list_url = browser.current_url
+        edith_list_url = urlparse(browser.current_url).path
         assert re.match(r'/lists/.+', edith_list_url)
 
         # Now a new user, Francis comes along with the site
@@ -107,7 +108,7 @@ class TestNewVisitor:
         self.wait_for_row_in_list_table(browser, '1: Buy milk')
 
         # Francis gets his own unique URL
-        francis_list_url = browser.current_url
+        francis_list_url = urlparse(browser.current_url).path
         assert re.match(r'/lists/.+', francis_list_url)
         assert francis_list_url != edith_list_url
 

@@ -8,7 +8,8 @@ from lists.views import home_page
 from lists.models import Item
 
 class TestItemModel:
-    def save_and_retrive_item(self):
+    @pytest.mark.django_db
+    def test_save_and_retrive_item(self):
         first_item = Item()
         first_item.text = 'The first (ever) list item'
         first_item.save()
@@ -47,17 +48,18 @@ class TestHomePage(TestCase):
         response = self.client.post('/',
             data={'item_text':'A new list item'})
         assert response.status_code == 302 #redirect
-        assert response['location'] == '/'
+        assert response['location'] == '/lists/the-only-list-in-the-world/'
 
     def test_only_saves_items_when_necessary(self):
         self.client.get('/')
         assert Item.objects.count() == 0
 
+class TestListView(TestCase):
     def test_display_all_list_items(self):
         Item.objects.create(text='itemey 1')
         Item.objects.create(text='itemey 2')
         
-        response = self.client.get('/')
+        response = self.client.get('/lists/the-only-list-in-the-world/')
 
         assert 'itemey 1' in response.content.decode()
         assert 'itemey 2' in response.content.decode()
