@@ -64,6 +64,15 @@ class TestListView(TestCase):
         assert 'other list item 1' not in response.content.decode()
         assert 'other list item 2' not in response.content.decode()
 
+    def test_passes_correct_list_to_template(self):
+        other_list = List.objects.create()
+        correct_list = List.objects.create()
+
+        response = self.client.get(f'/lists/{correct_list.id}/')
+
+        assert response.context['list'] == correct_list
+
+
 class TestNewList(TestCase):
     def test_can_save_POST_request(self):
         response = self.client.post('/lists/new',
@@ -78,5 +87,27 @@ class TestNewList(TestCase):
             data={'item_text':'A new list item'})
         new_list = List.objects.first()
         self.assertRedirects(response, f'/lists/{new_list.id}/')
+        #assert response.status_code == 302 #redirect
+        #assert response['location'] == '/lists/the-only-list-in-the-world/'
+
+class TestNewItem(TestCase):
+    def test_can_save_POST_request_an_existing_list(self):
+        other_list = List.objects.create()
+        correct_list = List.objects.create()
+        self.client.post(f'/lists/{correct_list.id}/add_item',
+            data={'item_text':'A new list item for an existing list'})
+
+        assert Item.objects.count() == 1
+        new_item = Item.objects.first()
+        assert new_item.text == 'A new list item for an existing list'
+        assert new_item.list == correct_list
+
+    def test_redirects_to_list_view(self):
+        other_list = List.objects.create()
+        correct_list = List.objects.create()
+
+        response = self.client.post(f'/lists/{correct_list.id}/add_item',
+            data={'item_text':'A new list item for an existing list'})
+        self.assertRedirects(response, f'/lists/{correct_list.id}/')
         #assert response.status_code == 302 #redirect
         #assert response['location'] == '/lists/the-only-list-in-the-world/'
