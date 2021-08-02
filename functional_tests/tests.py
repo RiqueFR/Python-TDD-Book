@@ -118,3 +118,23 @@ class TestNewVisitor:
         assert 'Buy milk' in page_text
 
         # Satisfied they both go back to sleep
+        browser.quit()
+
+    def test_layout_and_styling(self, browser, live_server):
+        # Edith goes to the home page
+        browser = webdriver.Firefox()
+        browser.get(live_server.url)
+        browser.set_window_size(1024, 768)
+        
+        # She notices the input box is nicely centered
+        inputbox = browser.find_element_by_id('id_new_item')
+        assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
+
+        # She starts a new list and sees the input is nicely
+        # centered there too
+        inputbox.send_keys('testing')
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table(browser, '1: testing')
+        inputbox = browser.find_element_by_id('id_new_item')
+        assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
+
