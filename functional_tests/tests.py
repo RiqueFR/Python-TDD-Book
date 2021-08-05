@@ -9,9 +9,10 @@ from urllib.parse import urlparse
 
 MAX_WAIT = 5
 
-@pytest.fixture(scope="module")
-def browser():
+@pytest.fixture
+def browser(request):
     """Selenium Firefox webdriver instance"""
+    #os.putenv("QT_QPA_PLATFORM", "offscreen")
     browser = webdriver.Firefox()
     yield browser
     browser.quit()
@@ -122,10 +123,14 @@ class TestNewVisitor:
 
     def test_layout_and_styling(self, browser, live_server):
         # Edith goes to the home page
-        browser = webdriver.Firefox()
+        #browser = webdriver.Firefox()
+        print(live_server.url)
+        print(type(browser))
+        #browser.get(live_server.url)
         browser.get(live_server.url)
+        #print(browser.page_source)
         browser.set_window_size(1024, 768)
-        
+
         # She notices the input box is nicely centered
         inputbox = browser.find_element_by_id('id_new_item')
         assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
