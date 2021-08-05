@@ -5,6 +5,7 @@ from selenium.common.exceptions import WebDriverException
 import time
 import pytest
 import re
+import os
 from urllib.parse import urlparse
 
 MAX_WAIT = 5
@@ -16,6 +17,19 @@ def browser(request):
     browser = webdriver.Firefox()
     yield browser
     browser.quit()
+
+@pytest.fixture
+def live_server(request, live_server):
+    staging_server = os.environ.get('STAGING_SERVER')
+    if staging_server:
+        class A:
+            url = None
+            _live_server_modified_settings = None
+        aux = live_server._live_server_modified_settings
+        live_server = A()
+        live_server.url = "http://" + staging_server
+        live_server._live_server_modified_settings = aux
+    return live_server
 
 class TestNewVisitor:
     def wait_for_row_in_list_table(self, browser, row_text):
