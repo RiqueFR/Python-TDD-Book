@@ -13,7 +13,6 @@ MAX_WAIT = 5
 @pytest.fixture
 def browser(request):
     """Selenium Firefox webdriver instance"""
-    #os.putenv("QT_QPA_PLATFORM", "offscreen")
     browser = webdriver.Firefox()
     yield browser
     browser.quit()
