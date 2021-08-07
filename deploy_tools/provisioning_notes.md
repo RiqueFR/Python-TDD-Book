@@ -29,7 +29,7 @@ Assume we have a user at /home/username
 /home/username
 └── sites
 	└── staging
-		└── database
-		└── source
-		└── static
+		├── database
+		├── source
+		├── static
 		└── virtualenv
