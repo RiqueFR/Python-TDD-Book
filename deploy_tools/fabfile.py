@@ -41,7 +41,7 @@ def deploy(con, domain="listafodadohenrique.com"):
 def _create_directory_structure_if_necessary(con, site_folder):
     for subfolder in ('database', 'static', 'source', 'virtualenv'):
         # create all folders
-        con.run(f"mkdir -p {site_folder}/{subfolder}")
+        con.run(f"mkdir -p {site_folder}/{subfolder}", echo=True)
 
 def _get_latest_source(con, source_folder):
     # get the local git verion
@@ -51,20 +51,20 @@ def _get_latest_source(con, source_folder):
     if con.run(f"test -d {source_folder}/.git", warn=True).ok:
         # if exists pull the last commits
         with con.cd(source_folder):
-            con.run("gitfetch", echo=True, pty=True)
+            con.run("git fetch", echo=True)
     else:
         # if not clone the REPO
-        con.run(f"git clone {REPO_URL} {source_folder}", echo=True, pty=True)
+        con.run(f"git clone {REPO_URL} {source_folder}", hide=False)
 
     # ensure the files are in the right version
     with con.cd(source_folder):
-        con.run(f"git reset --hard {current_commit}")
+        con.run(f"git reset --hard {current_commit}", echo=True)
 
 def _update_settings(con, source_folder, site_name):
     settings_path = path.join(source_folder, "superlist/settings.py")
-    con.run("sed -i -e 's/DEBUG = True/DEBUG = False/' settings_path")
+    con.run(f"sed -i -e 's/DEBUG = True/DEBUG = False/' {settings_path}", echo=True)
     #sed(settings_path, "DEBUG = True", "DEBUG = False")
-    con.run(f"""sed -i -e 's/ALLOWED_HOSTS = .*$/ALLOWED_HOSTS = ["{site_name}"]/' settings_path""")
+    con.run(f"""sed -i -e 's/ALLOWED_HOSTS = .*$/ALLOWED_HOSTS = ["{site_name}"]/' {settings_path}""", echo=True)
     #sed(settings_path,
     #    'ALLOWED_HOSTS =.+$',
     #    f'ALLOWED_HOSTS = ["{site_name}"]'
@@ -73,9 +73,9 @@ def _update_settings(con, source_folder, site_name):
     if con.run(f"test -d {secret_key_file}", warn=True).failed:
         key = "".join(random.SystemRandom().choice(VISIBLE_CHARS) for _ in range(KEY_SIZE))
         #append(secret_key_file, f'SECRET_KEY = {key}')
-        con.run(f'echo "SECRET_KEY = {key}" >> {secret_key_file}')
+        con.run(f'''echo "SECRET_KEY = '{key}'" >> {secret_key_file}''', echo=True)
     #append(settings_path, '\nfrom .secret_key import SECRET_KEY')
-    con.run(f'echo "\nfrom .secret_key import SECRET_KEY" >> {settings_path}')
+    con.run(f'echo "\nfrom .secret_key import SECRET_KEY" >> {settings_path}', echo=True)
 
 def _update_virtualenv(con, source_folder):
     virtualenv_folder = path.join(source_folder, "../virtualenv")
