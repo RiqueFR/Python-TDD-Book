@@ -4,7 +4,7 @@ from os import path
 from fabric import task
 
 HOST = "listafodadohenrique.com"
-REPO_URL = 'https://github.com/RiqueFR/Python-TDD-Book'
+REPO_URL = 'git@github.com:RiqueFR/Python-TDD-Book.git'
 
 VISIBLE_CHARS = (
     r"""!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOP"""
