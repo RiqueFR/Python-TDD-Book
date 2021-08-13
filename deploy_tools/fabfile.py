@@ -70,7 +70,7 @@ def _update_settings(con, source_folder, site_name):
     #    f'ALLOWED_HOSTS = ["{site_name}"]'
     #)
     secret_key_file = path.join(source_folder, "superlist/secret_key.py")
-    if con.run(f"test -d {secret_key_file}", warn=True).failed:
+    if con.run(f"test -e {secret_key_file}", warn=True).failed:
         key = "".join(random.SystemRandom().choice(VISIBLE_CHARS) for _ in range(KEY_SIZE))
         #append(secret_key_file, f'SECRET_KEY = {key}')
         con.run(f'''echo "SECRET_KEY = '{key}'" >> {secret_key_file}''', echo=True)
