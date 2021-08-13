@@ -4,8 +4,8 @@ Description=Gunicorn server for SITENAME
 [Service]
 Restart=on-failure
 User=vagrant
-WorkingDirectory=/home/vagrant/sites/staging/source
-ExecStart=/home/vagrant/sites/staging/virtualenv/bin/gunicorn \
+WorkingDirectory=/home/vagrant/sites/SITENAME/source
+ExecStart=/home/vagrant/sites/SITENAME/virtualenv/bin/gunicorn \
 		--bind unix:/tmp/SITENAME.socket \
 		superlist.wsgi:application
 
