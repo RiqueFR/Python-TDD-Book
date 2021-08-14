@@ -40,12 +40,14 @@ class TestHomePage(TestCase):
 
     def test_uses_home_template(self):
         response = self.client.get('/')
+        #response = client.get('/')
         self.assertTemplateUsed(response, 'home.html')
 
 class TestListView(TestCase):
     def test_uses_list_template(self):
         list_ = List.objects.create()
         response = self.client.get(f'/lists/{list_.id}/')
+        #response = client.get(f'/lists/{list_.id}/')
         self.assertTemplateUsed(response, 'list.html')
 
     def test_display_all_list_items(self):

@@ -1,50 +1,12 @@
 """docstring :)"""
+from .base import FunctionalTest, browser, live_server
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
-from selenium.common.exceptions import WebDriverException
-import time
 import pytest
 import re
-import os
 from urllib.parse import urlparse
 
-MAX_WAIT = 5
-
-@pytest.fixture
-def browser(request):
-    """Selenium Firefox webdriver instance"""
-    browser = webdriver.Firefox()
-    yield browser
-    browser.quit()
-
-@pytest.fixture
-def live_server(request, live_server):
-    staging_server = os.environ.get('STAGING_SERVER')
-    if staging_server:
-        class A:
-            url = None
-            _live_server_modified_settings = None
-        aux = live_server._live_server_modified_settings
-        live_server = A()
-        live_server.url = "http://" + staging_server
-        live_server._live_server_modified_settings = aux
-    return live_server
-
-class TestNewVisitor:
-    def wait_for_row_in_list_table(self, browser, row_text):
-        start_time = time.time()
-        while True:
-            try:
-                table = browser.find_element_by_id('id_list_table')
-                rows = table.find_elements_by_tag_name('tr')
-                assert row_text in [row.text for row in rows]
-                return
-            except (AssertionError, WebDriverException) as e:
-                if time.time() - start_time > MAX_WAIT:
-                    raise e
-                time.sleep(0.5)
-
-
+class TestNewVisitor(FunctionalTest):
     def test_can_start_a_list_and_retrive_it_later(self, browser, live_server):
         # Edith has heard about a cool new online to-do app. She goes
         # to check out its homepage
@@ -133,26 +95,3 @@ class TestNewVisitor:
 
         # Satisfied they both go back to sleep
         browser.quit()
-
-    def test_layout_and_styling(self, browser, live_server):
-        # Edith goes to the home page
-        #browser = webdriver.Firefox()
-        print(live_server.url)
-        print(type(browser))
-        #browser.get(live_server.url)
-        browser.get(live_server.url)
-        #print(browser.page_source)
-        browser.set_window_size(1024, 768)
-
-        # She notices the input box is nicely centered
-        inputbox = browser.find_element_by_id('id_new_item')
-        assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
-
-        # She starts a new list and sees the input is nicely
-        # centered there too
-        inputbox.send_keys('testing')
-        inputbox.send_keys(Keys.ENTER)
-        self.wait_for_row_in_list_table(browser, '1: testing')
-        inputbox = browser.find_element_by_id('id_new_item')
-        assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
-
