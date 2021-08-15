@@ -15,7 +15,7 @@ class TestItemValidation(FunctionalTest):
         # that list items cannot be blank
         self.wait_for(
             browser,
-            lambda: browser.find_element_by_css_selector('.has-error').text == "You can't an empty list item"
+            lambda: browser.find_element_by_css_selector('.has-error').text == "You can't have an empty list item"
         )
 
         # She tries again with some text for the item, which now works
@@ -29,7 +29,7 @@ class TestItemValidation(FunctionalTest):
         #She receives a similar warning on the list page
         self.wait_for(
             browser,
-            lambda: browser.find_element_by_css_selector('.has-error').text == "You can't an empty list item"
+            lambda: browser.find_element_by_css_selector('.has-error').text == "You can't have an empty list item"
         )
 
         # And she can correct it by filling some text in
@@ -37,4 +37,3 @@ class TestItemValidation(FunctionalTest):
         browser.find_element_by_id('id_new_item').send_keys(Keys.ENTER)
         self.wait_for_row_in_list_table(browser, '1: Buy milk')
         self.wait_for_row_in_list_table(browser, '2: Make tea')
-        assert False, "Finish this test!"
