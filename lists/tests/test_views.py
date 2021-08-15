@@ -75,12 +75,10 @@ class TestNewList(TestCase):
         assert List.objects.count() == 0
         assert Item.objects.count() == 0
 
-@pytest.mark.django_db
-class TestNewItem(TestCase):
     def test_can_save_POST_request_an_existing_list(self):
         other_list = List.objects.create()
         correct_list = List.objects.create()
-        self.client.post(f'/lists/{correct_list.id}/add_item',
+        self.client.post(f'/lists/{correct_list.id}/',
             data={'item_text':'A new list item for an existing list'})
 
         assert Item.objects.count() == 1
@@ -88,12 +86,10 @@ class TestNewItem(TestCase):
         assert new_item.text == 'A new list item for an existing list'
         assert new_item.list == correct_list
 
-    def test_redirects_to_list_view(self):
+    def test_POST_redirects_to_list_view(self):
         other_list = List.objects.create()
         correct_list = List.objects.create()
 
-        response = self.client.post(f'/lists/{correct_list.id}/add_item',
+        response = self.client.post(f'/lists/{correct_list.id}/',
             data={'item_text':'A new list item for an existing list'})
         self.assertRedirects(response, f'/lists/{correct_list.id}/')
-        #assert response.status_code == 302 #redirect
-        #assert response['location'] == '/lists/the-only-list-in-the-world/'
