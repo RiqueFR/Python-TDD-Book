@@ -40,3 +40,8 @@ class TestListAndItemModel:
         with pytest.raises(ValidationError):
             item.save()
             item.full_clean()
+
+    @pytest.mark.django_db
+    def test_get_absolute_url(self):
+        list_ = List.objects.create()
+        assert list_.get_absolute_url() == f'/lists/{list_.id}/'
