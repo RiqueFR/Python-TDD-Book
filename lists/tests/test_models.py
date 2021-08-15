@@ -2,6 +2,7 @@ from django.test import TestCase
 import pytest
 
 from lists.models import Item, List
+from django.core.exceptions import ValidationError
 
 class TestListAndItemModel:
     @pytest.mark.django_db
@@ -31,3 +32,11 @@ class TestListAndItemModel:
         assert first_saved_item.list == list_
         assert second_saved_item.text == 'Item the second'
         assert second_saved_item.list == list_
+
+    @pytest.mark.django_db
+    def test_cannot_save_empty_list_items(self):
+        list_ = List.objects.create()
+        item = Item(list=list_, text='')
+        with pytest.raises(ValidationError):
+            item.save()
+            item.full_clean()

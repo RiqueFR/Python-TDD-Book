@@ -1,9 +1,11 @@
 import pytest
 from django.test import TestCase
+from django.utils.html import escape
 
 from lists.views import home_page
 from lists.models import Item, List
 
+@pytest.mark.django_db
 class TestHomePage(TestCase):
 
     def test_uses_home_template(self):
@@ -11,6 +13,7 @@ class TestHomePage(TestCase):
         #response = client.get('/')
         self.assertTemplateUsed(response, 'home.html')
 
+@pytest.mark.django_db
 class TestListView(TestCase):
     def test_uses_list_template(self):
         list_ = List.objects.create()
@@ -43,6 +46,7 @@ class TestListView(TestCase):
         assert response.context['list'] == correct_list
 
 
+@pytest.mark.django_db
 class TestNewList(TestCase):
     def test_can_save_POST_request(self):
         response = self.client.post('/lists/new',
@@ -59,7 +63,19 @@ class TestNewList(TestCase):
         self.assertRedirects(response, f'/lists/{new_list.id}/')
         #assert response.status_code == 302 #redirect
         #assert response['location'] == '/lists/the-only-list-in-the-world/'
+    def test_validation_errors_are_sent_back_to_home_page_template(self):
+        response = self.client.post('/lists/new', data={'item_text': ''})
+        assert response.status_code == 200
+        self.assertTemplateUsed(response, 'home.html')
+        expected_error = escape("You can't have an empty list item")
+        assert expected_error in response.content.decode()
 
+    def test_invalid_list_items_arent_saved(self):
+        self.client.post('/lists/new', data={'item_text': ''})
+        assert List.objects.count() == 0
+        assert Item.objects.count() == 0
+
+@pytest.mark.django_db
 class TestNewItem(TestCase):
     def test_can_save_POST_request_an_existing_list(self):
         other_list = List.objects.create()
