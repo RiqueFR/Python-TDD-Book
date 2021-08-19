@@ -55,3 +55,22 @@ class TestItemValidation(FunctionalTest):
         inputbox.send_keys(Keys.ENTER)
         self.wait_for_row_in_list_table(browser, '1: Buy milk')
         self.wait_for_row_in_list_table(browser, '2: Make tea')
+
+    def test_cannot_add_duplicate_items(self, browser, live_server):
+        # Edith goes to the home page and starts a new list
+        browser.get(live_server.url)
+        inputbox = self.get_item_input_box(browser)
+        inputbox.send_keys('Buy wellies')
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table(browser, '1: Buy wellies')
+
+        # She accidentally tries to enter a duplicate item
+        inputbox = self.get_item_input_box(browser)
+        inputbox.send_keys('Buy wellies')
+        inputbox.send_keys(Keys.ENTER)
+
+        # She sees a helpful error message
+        self.wait_for(browser, lambda: 
+            browser.find_element_by_css_selector('.has-error').text ==
+            "You've already got this in your list"
+        )
