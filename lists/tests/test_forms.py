@@ -1,6 +1,8 @@
 from django.test import TestCase
 from lists.forms import EMPTY_ITEM_ERROR, ItemForm
 
+from lists.models import Item, List
+
 import pytest
 
 class TestItemForm(TestCase):
@@ -13,3 +15,12 @@ class TestItemForm(TestCase):
         form = ItemForm(data={'text': ''})
         assert form.is_valid() == False
         assert form.errors['text'] == [EMPTY_ITEM_ERROR]
+
+    @pytest.mark.django_db
+    def test_form_save_handles_saving_to_a_list(self):
+        list_ = List.objects.create()
+        form = ItemForm(data={'text': 'do me'})
+        new_item = form.save(for_list=list_)
+        assert new_item == Item.objects.first()
+        assert new_item.text == 'do me'
+        assert new_item.list == list_
