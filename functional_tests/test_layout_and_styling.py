@@ -16,7 +16,7 @@ class TestLayoutAndStyling(FunctionalTest):
         browser.set_window_size(1024, 768)
 
         # She notices the input box is nicely centered
-        inputbox = browser.find_element_by_id('id_new_item')
+        inputbox = self.get_item_input_box(browser)
         assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10
 
         # She starts a new list and sees the input is nicely
@@ -24,5 +24,5 @@ class TestLayoutAndStyling(FunctionalTest):
         inputbox.send_keys('testing')
         inputbox.send_keys(Keys.ENTER)
         self.wait_for_row_in_list_table(browser, '1: testing')
-        inputbox = browser.find_element_by_id('id_new_item')
+        inputbox = self.get_item_input_box(browser)
         assert abs(inputbox.location['x'] + inputbox.size['width'] / 2 - 512) < 10

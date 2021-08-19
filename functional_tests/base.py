@@ -51,3 +51,6 @@ class FunctionalTest:
                 if time.time() - start_time > MAX_WAIT:
                     raise e
                 time.sleep(0.3)
+
+    def get_item_input_box(self, browser):
+        return browser.find_element_by_id('id_text')
