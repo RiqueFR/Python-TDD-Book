@@ -80,6 +80,20 @@ class TestListView(TestCase):
         response = self.post_invalid_input()
         assert escape(EMPTY_ITEM_ERROR) in response.content.decode()
 
+    @pytest.mark.skip
+    def test_duplicate_item_validation_errors_end_up_on_lists_page(self):
+        list1 = List.objects.create()
+        item1 = Item.objects.create(list=list1, text='textey')
+        response = self.client.post(
+            f'/lists/{list1.id}/',
+            data={'text': 'textey'}
+        )
+
+        expected_error = escape("You've already got this in your list")
+        assert expected_error in response.content.decode()
+        self.assertTemplateUsed(response, 'list.html')
+        assert Item.objects.all().count() == 1
+
 @pytest.mark.django_db
 class TestNewList(TestCase):
     def test_can_save_POST_request(self):
