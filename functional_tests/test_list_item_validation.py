@@ -80,7 +80,7 @@ class TestItemValidation(FunctionalTest):
             "You've already got this in your list"
         )
 
-    def test_errors_message_are_cleared_on_input(self, browser, live_server):
+    def test_error_messages_are_cleared_on_input(self, browser, live_server):
         # Edith starts a list and causes a validation error:
         browser.get(live_server.url)
         self.get_item_input_box(browser).send_keys('Banter too thick')
