@@ -45,3 +45,14 @@ class TestLogin(FunctionalTest):
         )
         navbar = browser.find_element_by_css_selector('.navbar')
         assert TEST_EMAIL in navbar.text
+
+        # Now she logs out
+        browser.find_element_by_link_text('Log out').click()
+
+        # She is logged out
+        self.wait_for(
+            browser,
+            lambda: browser.find_element_by_name('email')
+        )
+        navbar = browser.find_element_by_css_selector('.navbar')
+        assert TEST_EMAIL not in navbar.text
