@@ -55,3 +55,19 @@ class FunctionalTest:
 
     def get_item_input_box(self, browser):
         return browser.find_element_by_id('id_text')
+
+    def wait_to_be_logged_in(self, browser, email):
+        self.wait_for(
+            browser,
+            lambda: browser.find_element_by_link_text('Log out')
+        )
+        navbar = browser.find_element_by_css_selector('.navbar')
+        assert email in navbar.text
+
+    def wait_to_be_logged_out(self, browser, email):
+        self.wait_for(
+            browser,
+            lambda: browser.find_element_by_name('email')
+        )
+        navbar = browser.find_element_by_css_selector('.navbar')
+        assert email not in navbar.text

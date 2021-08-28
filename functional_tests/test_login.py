@@ -40,19 +40,10 @@ class TestLogin(FunctionalTest):
         browser.get(url)
 
         # She is logged in!
-        self.wait_for(browser, lambda:
-            browser.find_element_by_link_text('Log out')
-        )
-        navbar = browser.find_element_by_css_selector('.navbar')
-        assert TEST_EMAIL in navbar.text
+        self.wait_to_be_logged_in(browser, email=TEST_EMAIL)
 
         # Now she logs out
         browser.find_element_by_link_text('Log out').click()
 
         # She is logged out
-        self.wait_for(
-            browser,
-            lambda: browser.find_element_by_name('email')
-        )
-        navbar = browser.find_element_by_css_selector('.navbar')
-        assert TEST_EMAIL not in navbar.text
+        self.wait_to_be_logged_out(browser, email=TEST_EMAIL)
