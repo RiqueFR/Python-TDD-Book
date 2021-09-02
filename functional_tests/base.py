@@ -8,6 +8,18 @@ import os
 
 MAX_WAIT = 5
 
+def wait(fn):
+    def modified_fn(*args, **kwargs):
+        start_time = time.time()
+        while True:
+            try:
+                return fn(*args, **kwargs)
+            except (AssertionError, WebDriverException) as e:
+                if time.time() - start_time > MAX_WAIT:
+                    raise e
+                time.sleep(0.3)
+    return modified_fn
+
 @pytest.fixture
 def browser(request):
     """Selenium Firefox webdriver instance"""
@@ -29,45 +41,28 @@ def live_server(request, live_server):
     return live_server
 
 class FunctionalTest:
+    @wait
     def wait_for_row_in_list_table(self, browser, row_text):
-        start_time = time.time()
-        while True:
-            try:
-                table = browser.find_element_by_id('id_list_table')
-                rows = table.find_elements_by_tag_name('tr')
-                assert row_text in [row.text for row in rows]
-                return
-            except (AssertionError, WebDriverException) as e:
-                if time.time() - start_time > MAX_WAIT:
-                    raise e
-                time.sleep(0.3)
+        table = browser.find_element_by_id('id_list_table')
+        rows = table.find_elements_by_tag_name('tr')
+        assert row_text in [row.text for row in rows]
+        return
 
+    @wait
     def wait_for(self, browser, fn):
-        start_time = time.time()
-        while True:
-            try:
-                assert fn()
-                return
-            except (AssertionError, WebDriverException) as e:
-                if time.time() - start_time > MAX_WAIT:
-                    raise e
-                time.sleep(0.3)
+        assert fn()
 
     def get_item_input_box(self, browser):
         return browser.find_element_by_id('id_text')
 
+    @wait
     def wait_to_be_logged_in(self, browser, email):
-        self.wait_for(
-            browser,
-            lambda: browser.find_element_by_link_text('Log out')
-        )
+        browser.find_element_by_link_text('Log out')
         navbar = browser.find_element_by_css_selector('.navbar')
         assert email in navbar.text
 
+    @wait
     def wait_to_be_logged_out(self, browser, email):
-        self.wait_for(
-            browser,
-            lambda: browser.find_element_by_name('email')
-        )
+        browser.find_element_by_name('email')
         navbar = browser.find_element_by_css_selector('.navbar')
         assert email not in navbar.text
